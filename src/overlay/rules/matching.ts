@@ -49,13 +49,18 @@ function ruleMatchesConsole(r: Rule, e: MatchableEntry): boolean {
   return r.pattern ? globMatch(r.pattern, entryMessage(e)) : false;
 }
 
-/** True if any ignore rule matches (caller drops the entry). */
-export function matchesIgnoreRule(e: MatchableEntry): boolean {
+/** Return the first matching ignore rule (needed to surface it in the editor), or null. */
+export function findIgnoreRule(e: MatchableEntry): Rule | null {
   for (const r of state.ignoreRules) {
     if (r.kind !== e.kind) continue;
-    if (r.kind === 'network' ? ruleMatchesNetwork(r, e) : ruleMatchesConsole(r, e)) return true;
+    if (r.kind === 'network' ? ruleMatchesNetwork(r, e) : ruleMatchesConsole(r, e)) return r;
   }
-  return false;
+  return null;
+}
+
+/** True if any ignore rule matches (caller drops the entry). */
+export function matchesIgnoreRule(e: MatchableEntry): boolean {
+  return findIgnoreRule(e) !== null;
 }
 
 /** Return the first matching watch rule (needed for its id/cooldown), or null. */
@@ -67,6 +72,7 @@ export function findWatchRule(e: MatchableEntry): Rule | null {
   return null;
 }
 
+/** True if any watch rule matches. */
 export function matchesWatchRule(e: MatchableEntry): boolean {
   return findWatchRule(e) !== null;
 }

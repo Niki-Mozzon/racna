@@ -9,7 +9,7 @@ import { state } from '../state.js';
 import { setIgnoreRules, setWatchRules } from '../storage.js';
 import { escHtml, ruleKindIcon, ruleKindLabel, statusClass, URL_BASE } from '../util.js';
 
-import { ruleKey } from './matching.js';
+import { findIgnoreRule, findWatchRule, ruleKey } from './matching.js';
 
 import type { Entry, Rule, RuleType } from '../../shared/types.js';
 import type { EditorSegment } from '../state.js';
@@ -155,10 +155,11 @@ export function confirmRule(
   upsertRule(type, rule);
 }
 
-/** Open the editor for an entry (entry mode). Seeds chips (network) or the
- *  pattern text (console). If a rule already matches this entry's seeded
- *  pattern, the toggle shows that rule's CURRENT type (not the clicked one) and
- *  blinks toward the other option, so moving a rule is always deliberate. */
+/** Open the editor from an entry. With no covering rule it's entry mode: seed
+ *  chips (network) or the pattern text (console). If a rule already covers this
+ *  entry, open THAT rule in rule mode instead (read-only pattern), the toggle
+ *  showing its CURRENT type (not the clicked one) and blinking toward the other
+ *  option, so moving a rule is always deliberate. */
 export function showRuleEditor(type: 'ignore' | 'watch', entry: Entry): void {
   state.ruleEditorEntry = entry;
   state.ruleEditorRule = null;
@@ -169,20 +170,22 @@ export function showRuleEditor(type: 'ignore' | 'watch', entry: Entry): void {
     state.ruleEditorConsolePattern = entry.message;
   }
 
-  const seeded =
-    entry.kind === 'network'
-      ? buildEditorPattern(entry, state.ruleEditorSegments)
-      : entry.message.trim();
-  const probe = ruleForEntry(entry, { id: '', pattern: seeded, note: '', createdAt: 0 });
-  const key = ruleKey(probe);
-  const existingIgnore = state.ignoreRules.find((r) => ruleKey(r) === key);
-  const existingWatch = state.watchRules.find((r) => ruleKey(r) === key);
-  const existing = existingIgnore ?? existingWatch;
+  // A rule already governs this entry when its glob pattern covers it (exact or
+  // broad, e.g. `status/*` covering `status/404`). Resolve it the same way the
+  // runtime does so the editor never contradicts what the user sees: watch is
+  // checked first to mirror intake precedence (see entries.ts).
+  const existingWatch = findWatchRule(entry);
+  const existingIgnore = existingWatch ? null : findIgnoreRule(entry);
+  const existing = existingWatch ?? existingIgnore;
 
   if (existing) {
-    const existingType = existingIgnore ? 'ignore' : 'watch';
+    const existingType = existingWatch ? 'watch' : 'ignore';
     state.ruleEditorType = existingType;
     state.ruleEditorRule = existing;
+    // Switch to rule mode: the pattern shown is the covering rule's, not this
+    // entry's, so editing or moving it affects the real rule instead of
+    // silently creating an overlapping duplicate.
+    state.ruleEditorEntry = null;
     // Only hint a move when the user clicked the OTHER type than the rule's
     // current one; clicking the same type just opens it for editing.
     state.ruleEditorBlink = type !== existingType;
