@@ -9,6 +9,7 @@
       content="Racna is a Chrome and Edge extension that passively captures console errors, failed requests, and unhandled rejections on sites you enable. Nothing leaves your browser."
     />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <meta name="google-site-verification" content="bF2WBTBU_iflUDtZUi0DETD991fJinLuyORlP3DtrZs" />
     <style>
       :root {
         --bg: #16161a;
@@ -498,6 +499,13 @@
             <a href="media/walkthrough.mp4">Download it instead.</a>
           </video>
         </figure>
+        <div style="margin-top: 20px">
+          <a class="btn" href="./harness/">Try it yourself (needs Racna installed)</a>
+          <p style="margin: 10px 0 0; color: var(--muted); font-size: 13px">
+            An interactive playground of buttons that throw errors, fire failing requests, and flood
+            the console. Enable Racna on the page once you are there.
+          </p>
+        </div>
       </section>
 
       <section>
@@ -541,18 +549,24 @@
             </p>
           </a>
           <a class="feature" href="#step-watch">
-            <h3>Ignore rules</h3>
-            <p>Pattern-match the noise away so the panel only counts what you care about.</p>
-          </a>
-          <a class="feature" href="#step-watch">
-            <h3>Watch rules</h3>
-            <p>Surface specific patterns as toast notifications the moment they appear.</p>
+            <h3>Watch &amp; ignore rules</h3>
+            <p>
+              Surface the patterns you want as toast notifications, and pattern-match the rest away
+              so the panel only counts what matters.
+            </p>
           </a>
           <a class="feature" href="#step-export">
             <h3>Export</h3>
             <p>
               Select a set of entries and export them together as Markdown, for a bug report or a
               teammate.
+            </p>
+          </a>
+          <a class="feature" href="#step-settings">
+            <h3>Settings</h3>
+            <p>
+              Tune what it captures, how it looks, and which sites it runs on. If the defaults are
+              not right, the settings are.
             </p>
           </a>
         </div>
@@ -688,6 +702,23 @@ PAGE: http://localhost:8000/</code></pre>
             <img src="shots/export-selection.png" alt="Selection mode with the export action" />
           </figure>
         </div>
+
+        <div class="step" id="step-settings">
+          <div>
+            <h3><span class="step-num">6</span>Shape it to your workflow</h3>
+            <p>
+              Racna bends to fit how you work. Pick what it captures and which corner it sits in,
+              tune the noise and flood controls, keep ignore and watch rules, and choose the sites
+              it runs on. If the defaults are not quite right for you, the settings are.
+            </p>
+          </div>
+          <figure class="shot">
+            <img
+              src="shots/settings.png"
+              alt="The settings panel with display, rules, and per-site tabs"
+            />
+          </figure>
+        </div>
       </section>
 
       <section>
@@ -725,14 +756,11 @@ npm run build</code></pre>
           Then open <code>chrome://extensions</code> (or <code>edge://extensions</code>), enable
           Developer mode, choose "Load unpacked", and point it at the <code>dist/</code> folder.
         </p>
-      </section>
-
-      <section>
-        <h2>Try it</h2>
         <p class="lead">
-          The repo ships an <a href="./harness/">interactive playground</a>: a page full of buttons
-          that throw errors, fire failing requests, and flood the console on demand. Once Racna is
-          installed and enabled there, it is the quickest way to see every capture path in action.
+          Installed? Take it for a spin on the
+          <a href="./harness/">interactive playground</a>: a page full of buttons that throw errors,
+          fire failing requests, and flood the console on demand. With Racna enabled there, it is
+          the quickest way to see every capture path in action.
         </p>
       </section>
 

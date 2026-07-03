@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Racna",
+  "name": "Racna - Error Notifier & Failed Request Catcher",
   "version": "0.1.0",
-  "description": "No more thumbnailing your app just to read a stack trace. Console errors and failed requests, quietly delivered to your corner",
+  "description": "Error notifier for your browser: catch console errors and failed requests, get notified, no DevTools needed.",
   "homepage_url": "https://niki-mozzon.github.io/racna/",
   "permissions": ["storage"],
   "web_accessible_resources": [

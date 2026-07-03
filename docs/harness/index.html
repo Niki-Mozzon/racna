@@ -124,6 +124,55 @@
         border-radius: 3px;
         font-size: 12px;
       }
+      .enable-hint {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        background: var(--btn-hover-bg);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 0 8px 8px 0;
+        padding: 12px 14px;
+        margin: 0 0 18px;
+        max-width: 760px;
+      }
+      .enable-hint[hidden] {
+        display: none;
+      }
+      .enable-hint .eh-icon {
+        flex: none;
+        color: var(--accent);
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .enable-hint .eh-body {
+        flex: 1;
+      }
+      .enable-hint .eh-title {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .enable-hint .eh-text {
+        margin: 4px 0 0;
+        font-size: 12.5px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+      .enable-hint .eh-dismiss {
+        flex: none;
+        background: none;
+        border: none;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1;
+        cursor: pointer;
+        padding: 0 2px;
+      }
+      .enable-hint .eh-dismiss:hover {
+        color: var(--text);
+      }
       .layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 320px;
@@ -301,6 +350,19 @@
       <h1>Interactive playground</h1>
       <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode">
         🌙 Dark
+      </button>
+    </div>
+    <div id="enable-hint" class="enable-hint" hidden>
+      <span class="eh-icon" aria-hidden="true">&#9670;</span>
+      <div class="eh-body">
+        <p class="eh-title" id="eh-title">Turn Racna on for this page</p>
+        <p class="eh-text" id="eh-text">
+          Click the Racna icon in your toolbar and switch this site on, then click any button below
+          and watch the panel react.
+        </p>
+      </div>
+      <button type="button" class="eh-dismiss" id="eh-dismiss" aria-label="Dismiss this hint">
+        &times;
       </button>
     </div>
     <p class="intro">
@@ -514,6 +576,92 @@
         } catch (_) {}
         syncThemeLabel();
       });
+
+      // ── Enable-Racna hint ─────────────────────────────────────────────────────
+      // A dismissible nudge for visitors who arrive without Racna switched on. It
+      // never shows on localhost (enabled by default there) or once dismissed, and
+      // auto-hides as soon as Racna's UI appears on the page.
+      (function () {
+        var hint = document.getElementById('enable-hint');
+        if (!hint) return;
+        var host = location.hostname;
+        var isLocal = host === 'localhost' || host === '127.0.0.1';
+        var DISMISS_KEY = 'racna-harness-hint-dismissed';
+        var dismissed = false;
+        try {
+          dismissed = localStorage.getItem(DISMISS_KEY) === '1';
+        } catch (_) {}
+        if (isLocal || dismissed) return;
+
+        var titleEl = document.getElementById('eh-title');
+        var textEl = document.getElementById('eh-text');
+        var STORE_URL =
+          'https://chromewebstore.google.com/detail/racna/ndnmoojoigohopagkggbjmdinlambgfg';
+
+        // The overlay content script mounts this host on every page it runs on, so
+        // its presence means the extension is installed (though maybe not enabled
+        // on this site yet).
+        function racnaInstalled() {
+          return !!document.getElementById('racna-shadow-host');
+        }
+        // Its shadow root is open; a visible badge or panel means Racna is active
+        // and working here, so the nudge has done its job.
+        function racnaActive() {
+          var h = document.getElementById('racna-shadow-host');
+          if (!h || !h.shadowRoot) return false;
+          var ui = h.shadowRoot.querySelector('.badge, .panel');
+          return !!(ui && ui.style.display !== 'none');
+        }
+
+        function setMessage() {
+          if (racnaInstalled()) {
+            titleEl.textContent = 'Turn Racna on for this page';
+            textEl.textContent =
+              'Click the Racna icon in your toolbar and switch this site on, then click any ' +
+              'button below and watch the panel react.';
+          } else {
+            titleEl.textContent = 'Install Racna to try the playground';
+            textEl.innerHTML =
+              'These buttons fire real errors, but you need the Racna extension installed and ' +
+              'switched on for this page to see it react. ' +
+              '<a class="external" href="' +
+              STORE_URL +
+              '">Get it on the Chrome Web Store</a>, then toggle this site on from the toolbar.';
+          }
+        }
+
+        function hide() {
+          hint.hidden = true;
+        }
+
+        document.getElementById('eh-dismiss').addEventListener('click', function () {
+          hide();
+          try {
+            localStorage.setItem(DISMISS_KEY, '1');
+          } catch (_) {}
+        });
+
+        setMessage();
+        hint.hidden = false;
+        if (racnaActive()) {
+          hide();
+          return;
+        }
+
+        // Keep re-checking: the message upgrades from install to enable once the
+        // host appears, and the whole hint disappears once Racna is active.
+        var checks = 0;
+        var timer = setInterval(function () {
+          checks += 1;
+          setMessage();
+          if (racnaActive()) {
+            hide();
+            clearInterval(timer);
+          } else if (checks > 40) {
+            clearInterval(timer);
+          }
+        }, 500);
+      })();
 
       // ── Activity log ────────────────────────────────────────────────────────
       const logEl = document.getElementById('log');
