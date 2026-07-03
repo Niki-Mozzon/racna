@@ -33,7 +33,7 @@ export function dismissToast(): void {
  *  delegation back through the injected action handler. */
 export function showToast(e: Entry): void {
   dismissToast(); // single-toast invariant: replace any existing one
-  if (!state.shadow) return;
+  if (!state.rootEl) return;
   state.toastEntry = e;
   const cls = entryClass(e);
   const iconHtml = '<span class="toast-icon">' + entryIcon(e) + '</span>';
@@ -66,13 +66,13 @@ export function showToast(e: Entry): void {
     const btn = target?.closest<HTMLElement>('[data-action]');
     if (btn) toastActionHandler(btn);
   });
-  state.shadow.appendChild(toastEl);
+  state.rootEl.prepend(toastEl);
   state.toastEl = toastEl;
 }
 
 export function showRateToast() {
   dismissToast(); // single-toast invariant: replace any existing one
-  if (!state.shadow) return;
+  if (!state.rootEl) return;
   state.toastEntry = null;
   const toastEl = document.createElement('div');
   toastEl.className = 'racna-toast rate';
@@ -94,6 +94,6 @@ export function showRateToast() {
       toastActionHandler(btn);
     }
   });
-  state.shadow.appendChild(toastEl);
+  state.rootEl.prepend(toastEl);
   state.toastEl = toastEl;
 }

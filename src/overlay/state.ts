@@ -96,6 +96,7 @@ export interface OverlayState {
   // ── DOM handles (built once in index.ts) ──
   host: HTMLElement | null;
   shadow: ShadowRoot | null;
+  rootEl: HTMLElement | null;
   badgeEl: HTMLElement | null;
   panelEl: HTMLElement | null;
   listEl: HTMLElement | null;
@@ -149,6 +150,7 @@ export const state: OverlayState = {
 
   host: null,
   shadow: null,
+  rootEl: null,
   badgeEl: null,
   panelEl: null,
   listEl: null,

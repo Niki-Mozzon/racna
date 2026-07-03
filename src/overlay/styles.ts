@@ -76,10 +76,6 @@ export const CSS = `
 :host(.pos-top-right) .root { justify-content: flex-start; }
 :host(.pos-top-left) .root { align-items: flex-start; justify-content: flex-start; }
 
-:host(.pos-bottom-left) .racna-toast { left: 16px; right: auto; }
-:host(.pos-top-right) .racna-toast { top: 80px; bottom: auto; }
-:host(.pos-top-left) .racna-toast { top: 80px; bottom: auto; left: 16px; right: auto; }
-
 /* Left-anchored: resize from the right edge (the panel's inner edge). */
 :host(.pos-bottom-left) .resize-handle,
 :host(.pos-top-left) .resize-handle { left: auto; right: 0; }
@@ -479,9 +475,7 @@ export const CSS = `
   to   { opacity: 1; transform: translateY(0); }
 }
 .racna-toast {
-  position: fixed;
-  bottom: 80px; right: 16px;
-  z-index: 2147483647;
+  margin-bottom: 12px;
   width: 340px; max-width: calc(100vw - 32px);
   background: rgba(var(--surf-rgb),0.97);
   border: 1px solid rgba(var(--fg-rgb),0.12);

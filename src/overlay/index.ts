@@ -57,6 +57,7 @@ function buildUI(): void {
 
   const root = document.createElement('div');
   root.className = 'root';
+  state.rootEl = root;
 
   // ── Badge ────────────────────────────────────────────────────────────────
   const badgeEl = document.createElement('div');
