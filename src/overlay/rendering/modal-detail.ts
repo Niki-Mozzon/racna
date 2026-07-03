@@ -1,5 +1,6 @@
 import { BODY_MAX } from '../../shared/protocol.js';
 import { getIconImg } from '../constants.js';
+import { recordRateAction } from '../rate-prompt.js';
 import { matchesWatchRule } from '../rules/matching.js';
 import { state } from '../state.js';
 import { setCollapsedFields } from '../storage.js';
@@ -215,6 +216,7 @@ export function refreshModalWatchButton(): void {
 
 export function showModal(e: Entry): void {
   if (!state.modalEl || !state.modalBodyEl) return;
+  void recordRateAction('openModal');
   state.currentModalEntry = e;
   const titleEl = state.modalEl.querySelector('.modal-title');
   if (titleEl) {

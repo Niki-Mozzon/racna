@@ -69,3 +69,31 @@ export function showToast(e: Entry): void {
   state.shadow.appendChild(toastEl);
   state.toastEl = toastEl;
 }
+
+export function showRateToast() {
+  dismissToast(); // single-toast invariant: replace any existing one
+  if (!state.shadow) return;
+  state.toastEntry = null;
+  const toastEl = document.createElement('div');
+  toastEl.className = 'racna-toast rate';
+  toastEl.innerHTML =
+    '<div class="toast-body">' +
+    '<span class="toast-icon">★</span>' +
+    '<div class="toast-text">' +
+    '<span class="toast-msg">Built by one person. If Racna\'s useful, a quick review would mean a lot to me.</span>' +
+    '</div>' +
+    '<div class="toast-actions">' +
+    '<button class="pbtn" data-action="rate-open">Rate it</button>' +
+    '<button class="pbtn" data-action="rate-dismiss">Not now</button>' +
+    '</div>' +
+    '</div>';
+  toastEl.addEventListener('click', (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    const btn = target?.closest<HTMLButtonElement>('[data-action]');
+    if (btn) {
+      toastActionHandler(btn);
+    }
+  });
+  state.shadow.appendChild(toastEl);
+  state.toastEl = toastEl;
+}

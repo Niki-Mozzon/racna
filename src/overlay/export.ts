@@ -2,6 +2,7 @@
 // formatter the detail-view copy button uses (buildModalText), so an export is
 // just N copies joined by horizontal rules.
 
+import { recordRateAction } from './rate-prompt.js';
 import { buildModalText } from './rendering/modal-detail.js';
 import { nowFilenameTag } from './util.js';
 
@@ -37,4 +38,5 @@ export function exportEntries(entryArr: Entry[]): void {
   const md = parts.join('\n\n---\n\n') + '\n'; // `---` = Markdown horizontal rule between entries
   const host = window.location.hostname || 'page';
   triggerDownload(md, 'racna-' + nowFilenameTag() + '-' + host + '.md');
+  void recordRateAction('export');
 }

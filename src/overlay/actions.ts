@@ -1,5 +1,6 @@
 import { REPLAY_TYPE } from '../shared/protocol.js';
 
+import { markRated, recordRateAction, REVIEW_URL } from './rate-prompt.js';
 import { resumeCapture } from './rendering/flood-banner.js';
 import {
   hideModal,
@@ -70,6 +71,7 @@ export function handleAction(btn: HTMLElement): void {
         navigator.clipboard.writeText(text).then(
           () => {
             feedback(btn as HTMLButtonElement, '✓ Copied');
+            void recordRateAction('copyAll');
           },
           () => {
             feedback(btn as HTMLButtonElement, '✗ Error');
@@ -184,6 +186,18 @@ export function handleAction(btn: HTMLElement): void {
     }
     case 'edit-rule-from-toast':
       openWatchEditor(state.toastEntry);
+      dismissToast();
+      return;
+    case 'rate-open':
+      markRated();
+      try {
+        window.open(REVIEW_URL, '_blank', 'noopener');
+      } catch {
+        /* popup blocked; nothing else to do */
+      }
+      dismissToast();
+      return;
+    case 'rate-dismiss':
       dismissToast();
       return;
     default:

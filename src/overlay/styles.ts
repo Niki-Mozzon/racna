@@ -501,6 +501,9 @@ export const CSS = `
 .racna-toast.warn .toast-icon { color: #ffaa33; }
 .racna-toast.net  .toast-icon { color: #aa66ff; }
 .racna-toast.rej  .toast-icon { color: #ff9999; }
+.racna-toast.rate { border-left: 3px solid #aa66ff; }
+.racna-toast.rate .toast-icon { color: #ffc23d; text-shadow: 0 0 6px rgba(255,194,61,0.7); }
+.racna-toast.rate .toast-msg { white-space: normal; }
 .toast-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .toast-msg { font-size: 11px; color: var(--txt-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .toast-note {
