@@ -14,7 +14,7 @@ import {
   showSettingsModal,
 } from './rendering/modal-settings.js';
 import { renderBadge, renderList } from './rendering/panel.js';
-import { dismissToast, setToastActionHandler } from './rendering/toast.js';
+import { getToastEntry, leaveToast, setToastActionHandler } from './rendering/toast.js';
 import {
   confirmRuleEditor,
   deleteRuleFromEditor,
@@ -105,16 +105,16 @@ export function handleAction(btn: HTMLElement): void {
       openWatchEditor(state.currentModalEntry);
       return;
     case 'view-toast': {
-      if (state.toastEntry) {
-        const e = state.toastEntry;
-        dismissToast();
-        showModal(e);
+      const toast = btn.closest<HTMLElement>('.racna-toast');
+      if (toast) {
+        const e = getToastEntry(toast);
+        leaveToast(toast);
+        if (e) {
+          showModal(e);
+        }
       }
       return;
     }
-    case 'dismiss-toast':
-      dismissToast();
-      return;
     case 'resume-flood':
       resumeCapture();
       return;
@@ -184,22 +184,32 @@ export function handleAction(btn: HTMLElement): void {
       refreshModalWatchButton();
       return;
     }
-    case 'edit-rule-from-toast':
-      openWatchEditor(state.toastEntry);
-      dismissToast();
+    case 'edit-rule-from-toast': {
+      const toast = btn.closest<HTMLElement>('.racna-toast');
+      if (toast) {
+        const e = getToastEntry(toast);
+        leaveToast(toast);
+        openWatchEditor(e ?? null);
+      }
       return;
-    case 'rate-open':
+    }
+    case 'rate-open': {
       markRated();
       try {
         window.open(REVIEW_URL, '_blank', 'noopener');
       } catch {
         /* popup blocked; nothing else to do */
       }
-      dismissToast();
+      const toast = btn.closest<HTMLElement>('.racna-toast');
+      if (toast) leaveToast(toast);
       return;
-    case 'rate-dismiss':
-      dismissToast();
+    }
+    case 'dismiss-toast':
+    case 'rate-dismiss': {
+      const toast = btn.closest<HTMLElement>('.racna-toast');
+      if (toast) leaveToast(toast);
       return;
+    }
     default:
       return;
   }

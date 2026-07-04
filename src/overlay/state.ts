@@ -114,9 +114,6 @@ export interface OverlayState {
   settingsModalEl: HTMLElement | null;
   activeSettingsTab: string; // which settings tab is showing
 
-  toastEl: HTMLElement | null; // watch-rule notification
-  toastEntry: Entry | null;
-
   // Flood guard: when a runaway error loop trips the rate limit, capture pauses
   // (the snapshot freezes). The pause shows as an in-panel notice with Resume
   // and the badge blinks. See flood-banner.ts / panel.ts.
@@ -166,9 +163,6 @@ export const state: OverlayState = {
 
   settingsModalEl: null,
   activeSettingsTab: 'settings',
-
-  toastEl: null,
-  toastEntry: null,
 
   floodPaused: false,
   floodDropped: 0,

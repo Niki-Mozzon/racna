@@ -470,10 +470,6 @@ export const CSS = `
 .msec-body::-webkit-scrollbar-thumb { background: rgba(var(--fg-rgb),0.1); border-radius: 2px; }
 
 /* ── Toast ── */
-@keyframes toast-in {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
 .racna-toast {
   margin-bottom: 12px;
   width: 340px; max-width: calc(100vw - 32px);
@@ -483,8 +479,11 @@ export const CSS = `
   box-shadow: 0 8px 32px rgba(0,0,0,0.7);
   overflow: hidden;
   pointer-events: auto;
-  animation: toast-in 0.2s ease;
-}
+  max-height: 160px;
+  transition: opacity 0.3s ease, transform 0.3s ease, max-height 0.35s ease, margin 0.35s ease;
+  }
+.racna-toast.enter,
+.racna-toast.leaving { opacity: 0; transform: translateX(100%); max-height: 0; margin-bottom: 0; }
 .racna-toast.err  { border-left: 3px solid #ff5555; }
 .racna-toast.warn { border-left: 3px solid #ffaa33; }
 .racna-toast.net  { border-left: 3px solid #aa66ff; }
