@@ -81,9 +81,18 @@
         letter-spacing: 2px;
       }
       .tagline {
+        color: var(--text);
+        font-size: 22px;
+        font-weight: 600;
+        line-height: 1.4;
+        max-width: 640px;
+        margin: 18px auto 12px;
+      }
+      .subtag {
         color: var(--muted);
-        font-size: 18px;
-        margin: 0 0 28px;
+        font-size: 16px;
+        max-width: 600px;
+        margin: 0 auto 28px;
       }
       .hero-links {
         display: flex;
@@ -133,9 +142,14 @@
       /* Features */
       .features {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
         margin-top: 8px;
+      }
+      @media (max-width: 620px) {
+        .features {
+          grid-template-columns: 1fr;
+        }
       }
       .feature {
         background: var(--panel);
@@ -309,6 +323,15 @@
       .copy-sample.is-hidden {
         visibility: hidden;
       }
+      /* Tint the breadcrumb timeline in the AI sample so the eye lands on the
+         context, and flag the failure lines (the 401 and the FAIL) in warm. */
+      .copy-sample .tl {
+        color: var(--accent-hover);
+      }
+      .copy-sample .tl .bad {
+        color: #ff9b9b;
+        font-weight: 600;
+      }
       .step .copy-label {
         margin: 14px 0 6px;
         font-size: 11px;
@@ -471,7 +494,13 @@
           </g>
         </svg>
         <h1>Racna</h1>
-        <p class="tagline">Errors and failed requests, quietly delivered to your corner.</p>
+        <p class="tagline">
+          Catch an error and hand it to your AI, with the steps that led to it, in one click.
+        </p>
+        <p class="subtag">
+          A quiet Chrome and Edge extension that captures console errors, failed requests, and
+          unhandled rejections on the sites you enable. Nothing leaves your browser.
+        </p>
         <div class="hero-links">
           <a class="btn primary" href="#install">Install</a>
           <a class="btn" href="https://github.com/Niki-Mozzon/racna">View on GitHub</a>
@@ -516,10 +545,9 @@
           time you did not need the whole toolbox; you just needed to see what broke.
         </p>
         <p class="lead">
-          Racna handles that part. It is a Chrome and Edge extension that passively captures
-          JavaScript errors, failed network requests, console warnings, and unhandled promise
-          rejections on pages where you enable it, and drops them in a small overlay panel that
-          stays out of the way until something is worth looking at.
+          Racna handles that part. It sits quietly in the corner and, the moment something breaks,
+          drops the error into a small overlay panel with the context around it, so you see what
+          happened without ever leaving the page.
         </p>
         <p class="lead">
           It is not a DevTools replacement. When you need deep inspection, DevTools is still the
@@ -528,24 +556,82 @@
         </p>
       </section>
 
+      <section id="ai-copy">
+        <span class="shot-kicker">The one you'll use every day</span>
+        <h2>Copy the error, with everything that led to it</h2>
+        <p class="lead">
+          When something breaks, one click copies it as clean Markdown, together with the
+          breadcrumbs that led up to it: recent navigation, clicks, logs, and HTTP calls. That
+          context is the difference between a bare stack trace and something an AI can actually
+          reason about.
+        </p>
+        <p class="lead">
+          Flip the "AI" switch and the same copy becomes a structured document for your tool of
+          choice: error first, fenced sections, a breadcrumb timeline, truncation notes, and
+          credential headers masked. Paste it straight into Claude, Cursor, or a teammate's inbox.
+        </p>
+        <p>
+          A <code>TypeError</code> whose stack alone just says "cannot read map". Flip the switch
+          and watch the timeline reveal the real cause: a <code>401</code> a moment earlier.
+        </p>
+        <div class="format-toggle">
+          <span class="name active" data-on="false">Default Markdown</span>
+          <label class="switch">
+            <input type="checkbox" id="fmt-switch" aria-label="Toggle AI format" />
+            <span class="slider"></span>
+          </label>
+          <span class="name" data-on="true">AI format</span>
+        </div>
+        <div class="copy-stack">
+          <pre class="copy-sample" data-fmt="default"><code>PAGE: https://app.acme.io/dashboard
+
+BREADCRUMBS:
+09:42:01  NAV    https://app.acme.io/dashboard
+09:42:13  CLICK  button#refresh "Refresh reports"
+09:42:13  LOG    Fetching reports for team 42
+09:42:13  HTTP   GET https://api.acme.io/v2/reports → 401 (128 ms)
+
+MESSAGE: TypeError: Cannot read properties of undefined (reading 'map')
+
+STACK:
+TypeError: Cannot read properties of undefined (reading 'map')
+    at renderReports (https://app.acme.io/assets/dashboard.4f2a.js:812:24)
+    at loadReports (https://app.acme.io/assets/dashboard.4f2a.js:631:5)
+    at HTMLButtonElement.onclick (https://app.acme.io/dashboard:1:1)</code></pre>
+          <pre
+            class="copy-sample is-hidden"
+            data-fmt="ai"
+          ><code>MESSAGE: TypeError: Cannot read properties of undefined (reading 'map')
+
+STACK:
+```
+TypeError: Cannot read properties of undefined (reading 'map')
+    at renderReports (https://app.acme.io/assets/dashboard.4f2a.js:812:24)
+    at loadReports (https://app.acme.io/assets/dashboard.4f2a.js:631:5)
+    at HTMLButtonElement.onclick (https://app.acme.io/dashboard:1:1)
+```
+
+<span class="tl">TIMELINE (oldest first, ends at this failure):
+```
+09:42:01  NAV    https://app.acme.io/dashboard
+09:42:13  CLICK  button#refresh "Refresh reports"
+09:42:13  LOG    Fetching reports for team 42
+09:42:13  HTTP   GET https://api.acme.io/v2/reports <span class="bad">→ 401 (128 ms)</span>
+<span class="bad">09:42:13  FAIL   this entry (see above)</span>
+```</span>
+PAGE: https://app.acme.io/dashboard</code></pre>
+        </div>
+      </section>
+
       <section>
-        <h2>Features</h2>
+        <h2>Also in the box</h2>
+        <p class="lead">Once Racna is watching a site, the rest is there when you need it.</p>
         <div class="features">
           <a class="feature" href="#step-enable">
             <h3>Capture</h3>
             <p>
               Console errors and warnings, uncaught exceptions, unhandled rejections, and failed
               fetch / XHR requests.
-            </p>
-          </a>
-          <a class="feature" href="#step-errors">
-            <h3>Breadcrumbs</h3>
-            <p>Navigation, clicks, logs, and HTTP traffic preceding each error, for context.</p>
-          </a>
-          <a class="feature" href="#step-copy">
-            <h3>AI-ready copy</h3>
-            <p>
-              Markdown copy and export, with one switch that restructures it for AI debugging tools.
             </p>
           </a>
           <a class="feature" href="#step-watch">
@@ -612,54 +698,10 @@
               choice: error first, fenced sections, a breadcrumb timeline, and credential headers
               masked. Copy All exports the lot at once.
             </p>
-            <p>That same failed request, copied both ways. Flip the switch to compare:</p>
-            <div class="format-toggle">
-              <span class="name active" data-on="false">Default Markdown</span>
-              <label class="switch">
-                <input type="checkbox" id="fmt-switch" aria-label="Toggle AI format" />
-                <span class="slider"></span>
-              </label>
-              <span class="name" data-on="true">AI format</span>
-            </div>
-            <div class="copy-stack">
-              <pre class="copy-sample" data-fmt="default"><code>PAGE: http://localhost:8000/
-
-BREADCRUMBS:
-15:04:07  CLICK  button.net "XHR GET httpbin.org/status/500"
-15:04:07  HTTP   GET https://httpbin.org/status/500 → 0 (115 ms)
-
-REQUEST: GET https://httpbin.org/status/500
-
-RESPONSE: Network Error Network Error (115 ms)
-
-CALL STACK:
-Error
-    at XMLHttpRequest.send (chrome-extension://nnhhmjniggmgoabcnmaafkfifiinimnp/interceptor.js:297:24)
-    at fireXhr500 (http://localhost:8000/:640:11)
-    at HTMLButtonElement.onclick (http://localhost:8000/:391:56)</code></pre>
-              <pre
-                class="copy-sample is-hidden"
-                data-fmt="ai"
-              ><code>REQUEST: GET https://httpbin.org/status/500
-
-RESPONSE: Network Error Network Error (115 ms)
-
-CALL STACK:
-```
-Error
-    at XMLHttpRequest.send (chrome-extension://nnhhmjniggmgoabcnmaafkfifiinimnp/interceptor.js:297:24)
-    at fireXhr500 (http://localhost:8000/:640:11)
-    at HTMLButtonElement.onclick (http://localhost:8000/:391:56)
-```
-
-TIMELINE (oldest first, ends at this failure):
-```
-15:04:07  CLICK  button.net "XHR GET httpbin.org/status/500"
-15:04:07  HTTP   GET https://httpbin.org/status/500 → 0 (115 ms)
-15:04:07  FAIL   this entry (see above)
-```
-PAGE: http://localhost:8000/</code></pre>
-            </div>
+            <p>
+              See the two formats side by side in
+              <a href="#ai-copy">the copy section above</a>.
+            </p>
           </div>
           <figure class="shot">
             <img
