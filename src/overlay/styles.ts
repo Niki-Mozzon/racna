@@ -305,7 +305,7 @@ export const CSS = `
    always seen. The flood variant carries a live count and an inline Resume. */
 .pcap {
   position: sticky;
-  top: 0;
+  bottom: 0;
   z-index: 1;
   padding: 6px 10px;
   font-size: 10px;

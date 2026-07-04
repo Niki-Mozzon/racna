@@ -151,11 +151,7 @@ export function renderBadge(): void {
  *  toggles the export/select buttons by whether anything is visible. */
 export function renderList(): void {
   if (!state.listEl) return;
-  // .slice() so we don't mutate state.entries; .reverse() for newest-first.
-  const visible = state.entries
-    .slice()
-    .reverse()
-    .filter((e) => !matchesIgnoreRule(e));
+  const visible = state.entries.filter((e) => !matchesIgnoreRule(e));
   if (state.headerEl) {
     const exportBtn = state.headerEl.querySelector<HTMLButtonElement>('#en-export');
     const selectBtn = state.headerEl.querySelector<HTMLButtonElement>('#en-select');
@@ -188,7 +184,11 @@ export function renderList(): void {
     state.listEl.innerHTML = '<div class="empty">No errors captured yet</div>';
     return;
   }
-  state.listEl.innerHTML = notice + visible.map(renderEntry).join('');
+  const el = state.listEl;
+  const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 10;
+  const savedTop = el.scrollTop;
+  el.innerHTML = visible.map(renderEntry).join('') + notice;
+  el.scrollTop = atBottom ? el.scrollHeight : savedTop;
 }
 
 /** Build the HTML for one entry row: type icon, the body (network shows
