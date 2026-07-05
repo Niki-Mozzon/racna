@@ -192,76 +192,267 @@
         font-size: 13px;
       }
 
-      /* Walkthrough */
-      .step {
-        display: grid;
-        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-        gap: 24px;
-        align-items: center;
-        padding: 22px 0;
-        scroll-margin-top: 16px;
+      /* Compact bullet list for "What it does" and "Also in the box", so those
+         sections read as scannable points rather than another card grid. */
+      .points {
+        max-width: 680px;
+        margin: 4px 0 0;
+        padding: 0;
+        list-style: none;
       }
-      .step + .step {
-        border-top: 1px solid var(--border);
-      }
-      @media (max-width: 760px) {
-        .step {
-          grid-template-columns: 1fr;
-        }
-      }
-      .step h3 {
-        margin: 0 0 8px;
-        font-size: 16px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .step-num {
-        flex: none;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 26px;
-        height: 26px;
-        border-radius: 7px;
-        background: var(--code-bg);
-        border: 1px solid var(--border);
-        color: var(--accent);
-        font-size: 13px;
-        font-weight: 700;
-      }
-      .step p {
-        margin: 0;
+      .points li {
+        position: relative;
+        padding-left: 20px;
+        margin: 10px 0;
         color: var(--muted);
         font-size: 14px;
       }
-      .shot {
-        margin: 0;
-        background: linear-gradient(180deg, #1d1d24, #18181e);
+      .points li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 9px;
+        width: 7px;
+        height: 7px;
+        background: linear-gradient(180deg, #aa66ff, #8a4adb);
+        transform: rotate(45deg);
+        border-radius: 1px;
+      }
+      .points li b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      /* "Who it's for" funnel: CSS-only tabs (radio + :checked, no JS). Pick a
+         persona, get a pitch written for them plus the install / try CTAs. The
+         radios sit first so `~` can reach both the tabs and the panels. */
+      .funnel > input[type='radio'] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .funnel-tabs {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (max-width: 620px) {
+        .funnel-tabs {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .funnel-tab {
+        display: block;
+        text-align: center;
+        cursor: pointer;
+        background: var(--panel);
         border: 1px solid var(--border);
         border-radius: 8px;
-        aspect-ratio: 16 / 10;
+        padding: 14px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .funnel-tab:hover {
+        border-color: rgba(185, 133, 255, 0.45);
+      }
+      #p-full:checked ~ .funnel-tabs label[for='p-full'],
+      #p-back:checked ~ .funnel-tabs label[for='p-back'],
+      #p-front:checked ~ .funnel-tabs label[for='p-front'],
+      #p-ai:checked ~ .funnel-tabs label[for='p-ai'] {
+        border-color: transparent;
+        background: linear-gradient(180deg, #aa66ff, #8a4adb);
+        color: #fff;
+      }
+      /* Keyboard focus lands on the hidden radio; ring the matching tab. */
+      .funnel > input[type='radio']:focus-visible ~ .funnel-tabs label {
+        outline: none;
+      }
+      #p-full:focus-visible ~ .funnel-tabs label[for='p-full'],
+      #p-back:focus-visible ~ .funnel-tabs label[for='p-back'],
+      #p-front:focus-visible ~ .funnel-tabs label[for='p-front'],
+      #p-ai:focus-visible ~ .funnel-tabs label[for='p-ai'] {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      /* Role-sorted feature grid. Each persona radio reorders the cards via
+         `order` and glows its top three (graduated: strongest first, fading to
+         subtle). Pure CSS, no JS. */
+      .feat-grid {
         display: flex;
         flex-direction: column;
+        gap: 14px;
+        margin-top: 16px;
+      }
+      .feat {
+        min-width: 0;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+      .feat-media {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        margin: 10px 0 12px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: linear-gradient(180deg, #1d1d24, #18181e);
+        border: 1px solid var(--border);
+        display: flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        color: var(--muted);
-        font-size: 13px;
-        text-align: center;
-        padding: 0;
-        overflow: hidden;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
       }
-      .shot img {
+      .feat-media img,
+      .feat-media video {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
         cursor: zoom-in;
       }
+      .feat-media .placeholder {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+        text-align: center;
+        padding: 0 12px;
+      }
+      .feat h3 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .feat p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .logo-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+        align-items: center;
+      }
+      .logo-strip .lbl {
+        font-size: 11px;
+        color: var(--muted);
+        margin-right: 2px;
+      }
+      .logo-chip {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text);
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+        padding: 3px 8px;
+      }
 
-      /* Lightbox: click any screenshot to view it full size */
+      /* Per-role card order (order value = rank). */
+      #p-full:checked ~ #feat-grid .feat[data-key='D'] {
+        order: 1;
+      }
+      #p-full:checked ~ #feat-grid .feat[data-key='A'] {
+        order: 2;
+      }
+      #p-full:checked ~ #feat-grid .feat[data-key='F'] {
+        order: 3;
+      }
+      #p-full:checked ~ #feat-grid .feat[data-key='B'] {
+        order: 4;
+      }
+      #p-full:checked ~ #feat-grid .feat[data-key='C'] {
+        order: 5;
+      }
+      #p-back:checked ~ #feat-grid .feat[data-key='B'] {
+        order: 1;
+      }
+      #p-back:checked ~ #feat-grid .feat[data-key='A'] {
+        order: 2;
+      }
+      #p-back:checked ~ #feat-grid .feat[data-key='F'] {
+        order: 3;
+      }
+      #p-back:checked ~ #feat-grid .feat[data-key='C'] {
+        order: 4;
+      }
+      #p-back:checked ~ #feat-grid .feat[data-key='D'] {
+        order: 5;
+      }
+      #p-front:checked ~ #feat-grid .feat[data-key='C'] {
+        order: 1;
+      }
+      #p-front:checked ~ #feat-grid .feat[data-key='A'] {
+        order: 2;
+      }
+      #p-front:checked ~ #feat-grid .feat[data-key='F'] {
+        order: 3;
+      }
+      #p-front:checked ~ #feat-grid .feat[data-key='D'] {
+        order: 4;
+      }
+      #p-front:checked ~ #feat-grid .feat[data-key='B'] {
+        order: 5;
+      }
+      #p-ai:checked ~ #feat-grid .feat[data-key='A'] {
+        order: 1;
+      }
+      #p-ai:checked ~ #feat-grid .feat[data-key='F'] {
+        order: 2;
+      }
+      #p-ai:checked ~ #feat-grid .feat[data-key='D'] {
+        order: 3;
+      }
+      #p-ai:checked ~ #feat-grid .feat[data-key='C'] {
+        order: 4;
+      }
+      #p-ai:checked ~ #feat-grid .feat[data-key='B'] {
+        order: 5;
+      }
+      /* E and F-tail: watch and local-only stay at the bottom for every role. */
+      #feat-grid .feat[data-key='E'] {
+        order: 6;
+      }
+      #feat-grid .feat[data-key='G'] {
+        order: 7;
+      }
+
+      /* Graduated "aura": rank 1 strongest, rank 2 medium, rank 3 subtle. */
+      #p-full:checked ~ #feat-grid .feat[data-key='D'],
+      #p-back:checked ~ #feat-grid .feat[data-key='B'],
+      #p-front:checked ~ #feat-grid .feat[data-key='C'],
+      #p-ai:checked ~ #feat-grid .feat[data-key='A'] {
+        border-color: rgba(185, 133, 255, 0.7);
+        box-shadow:
+          0 0 0 1px rgba(185, 133, 255, 0.55),
+          0 12px 40px rgba(170, 102, 255, 0.26);
+      }
+      #p-full:checked ~ #feat-grid .feat[data-key='A'],
+      #p-back:checked ~ #feat-grid .feat[data-key='A'],
+      #p-front:checked ~ #feat-grid .feat[data-key='A'],
+      #p-ai:checked ~ #feat-grid .feat[data-key='F'] {
+        border-color: rgba(185, 133, 255, 0.42);
+        box-shadow: 0 8px 26px rgba(170, 102, 255, 0.15);
+      }
+      #p-full:checked ~ #feat-grid .feat[data-key='F'],
+      #p-back:checked ~ #feat-grid .feat[data-key='F'],
+      #p-front:checked ~ #feat-grid .feat[data-key='F'],
+      #p-ai:checked ~ #feat-grid .feat[data-key='D'] {
+        border-color: rgba(185, 133, 255, 0.24);
+        box-shadow: 0 6px 18px rgba(170, 102, 255, 0.08);
+      }
+
+      /* Lightbox: click any feature image or clip to view it full size */
       .lightbox {
         position: fixed;
         inset: 0;
@@ -277,7 +468,13 @@
       .lightbox.open {
         display: flex;
       }
-      .lightbox img {
+      .lightbox-content {
+        display: flex;
+        max-width: 100%;
+        max-height: 100%;
+      }
+      .lightbox-content img,
+      .lightbox-content video {
         max-width: 100%;
         max-height: 100%;
         border: 1px solid var(--border);
@@ -305,47 +502,14 @@
         border-color: var(--accent);
         color: var(--accent-hover);
       }
-      /* Stack both copy samples in one grid cell so the block always reserves
-         the height of the taller format; toggling just flips which is visible,
-         so the box never resizes or scrolls. */
-      .copy-stack {
-        display: grid;
-      }
-      .copy-stack > .copy-sample {
-        grid-area: 1 / 1;
-      }
-      .copy-sample {
-        margin: 0;
-        white-space: pre-wrap;
-        word-break: break-word;
-        font-size: 12px;
-      }
-      .copy-sample.is-hidden {
-        visibility: hidden;
-      }
-      /* Tint the breadcrumb timeline in the AI sample so the eye lands on the
-         context, and flag the failure lines (the 401 and the FAIL) in warm. */
-      .copy-sample .tl {
-        color: var(--accent-hover);
-      }
-      .copy-sample .tl .bad {
-        color: #ff9b9b;
-        font-weight: 600;
-      }
-      .step .copy-label {
-        margin: 14px 0 6px;
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.8px;
-        color: var(--accent);
-      }
-      /* Default / AI format toggle on the copy step */
+      /* "The trail that led to it": a plain-Markdown view and an AI-format view
+         of the same failure, flipped by the AI flag. Breadcrumb and error rows
+         are highlighted by background, not by tinting the text. */
       .format-toggle {
         display: flex;
         align-items: center;
         gap: 10px;
-        margin: 14px 0 8px;
+        margin: 10px 0 8px;
       }
       .format-toggle .name {
         font-size: 11px;
@@ -407,14 +571,80 @@
         outline: 2px solid var(--accent);
         outline-offset: 2px;
       }
-
-      .shot-kicker {
-        font-size: 10px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1.4px;
-        color: var(--accent);
-        opacity: 0.7;
+      /* Stack both samples in one cell so the block keeps the taller height and
+         never resizes when the flag is flipped. */
+      .copy-stack {
+        display: grid;
+        margin: 0 0 12px;
+      }
+      .copy-stack > .feat-sample {
+        grid-area: 1 / 1;
+      }
+      .feat-sample.is-hidden {
+        visibility: hidden;
+      }
+      .feat-sample {
+        background: var(--code-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px 0;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.7;
+        color: var(--text);
+        overflow-x: auto;
+      }
+      .feat-sample .row {
+        padding: 0 16px;
+        min-height: 1.7em;
+        white-space: pre;
+      }
+      .feat-sample .row.crumb {
+        background: rgba(170, 102, 255, 0.12);
+        box-shadow: inset 2px 0 0 rgba(185, 133, 255, 0.7);
+      }
+      .feat-sample .row.err {
+        background: rgba(255, 110, 110, 0.13);
+        box-shadow: inset 2px 0 0 rgba(255, 120, 120, 0.7);
+      }
+      /* Annotated variant: a right-hand gutter of margin notes aligned to each
+         coloured group. The notes are sans-serif, italic, and set off by a
+         dashed divider, so they read as commentary, not as copied content. */
+      .feat-sample.annotated {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(92px, 172px);
+        column-gap: 12px;
+        align-items: stretch;
+      }
+      .feat-sample.annotated .row {
+        grid-column: 1;
+      }
+      .annot {
+        grid-column: 2;
+        align-self: center;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+        font-style: italic;
+        font-size: 11px;
+        line-height: 1.35;
+        color: var(--muted);
+        border-left: 1px dashed var(--border);
+        padding: 4px 14px 4px 10px;
+      }
+      .annot::before {
+        content: '\2190\00a0';
+        font-style: normal;
+        color: var(--accent-hover);
+      }
+      .annot.err-note::before {
+        color: #ff9b9b;
+      }
+      @media (max-width: 620px) {
+        .feat-sample.annotated {
+          grid-template-columns: 1fr;
+        }
+        .annot {
+          display: none;
+        }
       }
 
       /* Walkthrough video */
@@ -508,12 +738,11 @@
         </div>
       </header>
 
+      <!-- See it work: video + playground first, so a visitor gets what it is
+           without reading a word, then the personas funnel them. -->
       <section>
         <h2>See it work</h2>
-        <p class="lead">
-          The everyday loop in under half a minute: enable Racna on a site, let it capture what
-          breaks, open an entry, copy or export it, and clear the panel.
-        </p>
+        <p class="lead">The everyday loop in under half a minute.</p>
         <figure class="demo">
           <video
             controls
@@ -537,230 +766,208 @@
         </div>
       </section>
 
+      <!-- Who it's for: pick your role and the feature grid reorders, most
+           relevant first, with a graduated glow on the top three. CSS-only
+           (radio + order/:checked), no JS. Media tags mark the recording plan. -->
+      <section id="who">
+        <h2>Who it's for</h2>
+        <p class="lead">Pick your role to see how Racna can help you.</p>
+        <div class="funnel">
+          <input type="radio" name="persona" id="p-full" checked />
+          <input type="radio" name="persona" id="p-back" />
+          <input type="radio" name="persona" id="p-front" />
+          <input type="radio" name="persona" id="p-ai" />
+
+          <div class="funnel-tabs">
+            <label class="funnel-tab" for="p-full">Full-stack devs</label>
+            <label class="funnel-tab" for="p-back">Backend engineers</label>
+            <label class="funnel-tab" for="p-front">Frontend devs</label>
+            <label class="funnel-tab" for="p-ai">AI-assisted coders</label>
+          </div>
+
+          <div class="feat-grid" id="feat-grid">
+            <div class="feat" data-key="A">
+              <h3>Hand it to your AI in one click</h3>
+              <div class="feat-media">
+                <video
+                  class="feat-video"
+                  muted
+                  loop
+                  playsinline
+                  autoplay
+                  preload="metadata"
+                  poster="media/copy-to-ai-poster.jpg"
+                >
+                  <source src="media/copy-to-ai.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <p>
+                Copies the error AI-formatted, with the trail that led to it. Paste it straight into
+                Claude or Cursor, error first and credential headers masked.
+              </p>
+            </div>
+
+            <div class="feat" data-key="B">
+              <h3>Failed requests, fully captured</h3>
+              <div class="feat-media">
+                <video
+                  class="feat-video"
+                  muted
+                  loop
+                  playsinline
+                  autoplay
+                  preload="metadata"
+                  poster="media/swagger-capture-poster.jpg"
+                >
+                  <source src="media/swagger-capture.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <p>
+                fetch and XHR, with the request and response, headers, and body. Anything that fires
+                calls from the page itself, so your API console works too.
+              </p>
+              <div class="logo-strip">
+                <span class="lbl">Works in:</span>
+                <span class="logo-chip">Swagger UI</span>
+                <span class="logo-chip">RapiDoc</span>
+                <span class="logo-chip">Stoplight Elements</span>
+              </div>
+            </div>
+
+            <div class="feat" data-key="C">
+              <h3>Console errors and crashes</h3>
+              <div class="feat-media">
+                <img
+                  src="shots/console-errors-crashes.png"
+                  alt="Racna panel showing a console error and a rejected promise, with an entry's detail open"
+                />
+              </div>
+              <p>Warnings, uncaught exceptions, and unhandled rejections, the moment they fire.</p>
+            </div>
+
+            <div class="feat" data-key="D">
+              <h3>The trail that led to it</h3>
+              <div class="format-toggle">
+                <span class="name" data-on="false">Default Markdown</span>
+                <label class="switch">
+                  <input type="checkbox" class="fmt-switch" checked aria-label="Toggle AI format" />
+                  <span class="slider"></span>
+                </label>
+                <span class="name active" data-on="true">AI format</span>
+              </div>
+              <div class="copy-stack">
+                <div class="feat-sample is-hidden" data-fmt="default">
+                  <div class="row">PAGE: https://app.acme.io/dashboard</div>
+                  <div class="row"></div>
+                  <div class="row">BREADCRUMBS:</div>
+                  <div class="row">09:42:01 NAV /dashboard</div>
+                  <div class="row">09:42:13 CLICK button#refresh "Refresh reports"</div>
+                  <div class="row">09:42:13 LOG Fetching reports for team 42</div>
+                  <div class="row">09:42:13 HTTP GET /v2/reports &#8594; 401 (128 ms)</div>
+                  <div class="row"></div>
+                  <div class="row">
+                    MESSAGE: TypeError: Cannot read properties of undefined (reading 'map')
+                  </div>
+                  <div class="row"></div>
+                  <div class="row">STACK:</div>
+                  <div class="row">at renderReports (dashboard.4f2a.js:812:24)</div>
+                  <div class="row">at loadReports (dashboard.4f2a.js:631:5)</div>
+                </div>
+                <div class="feat-sample annotated" data-fmt="ai">
+                  <div class="row err">
+                    MESSAGE: TypeError: Cannot read properties of undefined (reading 'map')
+                  </div>
+                  <div class="row"></div>
+                  <div class="row">STACK:</div>
+                  <div class="row">at renderReports (dashboard.4f2a.js:812:24)</div>
+                  <div class="row">at loadReports (dashboard.4f2a.js:631:5)</div>
+                  <div class="row"></div>
+                  <div class="row">TIMELINE (oldest first, ends at this failure):</div>
+                  <div class="row crumb">09:42:01 NAV /dashboard</div>
+                  <div class="row crumb">09:42:13 CLICK button#refresh "Refresh reports"</div>
+                  <div class="row crumb">09:42:13 LOG Fetching reports for team 42</div>
+                  <div class="row err">09:42:13 HTTP GET /v2/reports &#8594; 401 (128 ms)</div>
+                  <div class="row err">09:42:13 FAIL this entry (see above)</div>
+                  <div class="row"></div>
+                  <div class="row">PAGE: https://app.acme.io/dashboard</div>
+                  <span class="annot err-note" style="grid-row: 1 / 2">the error</span>
+                  <span class="annot" style="grid-row: 8 / 11">the trail that led here</span>
+                  <span class="annot err-note" style="grid-row: 11 / 13">where it broke</span>
+                </div>
+              </div>
+              <p>
+                A breadcrumb timeline of nav, clicks, logs, and HTTP, ending at the failure, so the
+                cause is obvious. The AI flag is a built-in option: flip it to switch between plain
+                Markdown and the AI-ready format.
+              </p>
+            </div>
+
+            <div class="feat" data-key="E">
+              <h3>Watch and ignore rules</h3>
+              <div class="feat-media">
+                <video
+                  class="feat-video"
+                  muted
+                  loop
+                  playsinline
+                  autoplay
+                  preload="metadata"
+                  poster="media/watch-ignore-rules-poster.jpg"
+                >
+                  <source src="media/watch-ignore-rules.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <p>Turn the patterns you care about into toasts, and mute known noise.</p>
+            </div>
+
+            <div class="feat" data-key="F">
+              <h3>Export a whole session</h3>
+              <div class="feat-media">
+                <video
+                  class="feat-video"
+                  muted
+                  loop
+                  playsinline
+                  autoplay
+                  preload="metadata"
+                  poster="media/export-errors-poster.jpg"
+                >
+                  <source src="media/export-errors.mp4" type="video/mp4" />
+                </video>
+              </div>
+              <p>
+                Select a set of entries and export them together as Markdown, AI format included.
+              </p>
+            </div>
+
+            <div class="feat" data-key="G">
+              <h3>Stays in your browser</h3>
+              <p>No telemetry, no server. Captured events live in the tab and vanish with it.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- What it does: the pitch in one breath, then three scannable points. -->
       <section>
         <h2>What it does</h2>
         <p class="lead">
-          You know the ritual. Something breaks, you hit F12, and your app reflows into a thumbnail
-          of itself while you dig through the console for the one line that matters. Most of the
-          time you did not need the whole toolbox; you just needed to see what broke.
+          Something breaks, and normally you hit F12 and dig through the console while the app
+          reflows into a thumbnail of itself. Racna just drops what broke into the corner, with the
+          context around it, without you leaving the page.
         </p>
-        <p class="lead">
-          Racna handles that part. It sits quietly in the corner and, the moment something breaks,
-          drops the error into a small overlay panel with the context around it, so you see what
-          happened without ever leaving the page.
-        </p>
-        <p class="lead">
-          It is not a DevTools replacement. When you need deep inspection, DevTools is still the
-          right tool. Racna covers the moments before that: a tab you left running, a colleague's
-          machine, that one page that only misbehaves while the console is closed.
-        </p>
-      </section>
-
-      <section id="ai-copy">
-        <span class="shot-kicker">The one you'll use every day</span>
-        <h2>Copy the error, with everything that led to it</h2>
-        <p class="lead">
-          When something breaks, one click copies it as clean Markdown, together with the
-          breadcrumbs that led up to it: recent navigation, clicks, logs, and HTTP calls. That
-          context is the difference between a bare stack trace and something an AI can actually
-          reason about.
-        </p>
-        <p class="lead">
-          Flip the "AI" switch and the same copy becomes a structured document for your tool of
-          choice: error first, fenced sections, a breadcrumb timeline, truncation notes, and
-          credential headers masked. Paste it straight into Claude, Cursor, or a teammate's inbox.
-        </p>
-        <p>
-          A <code>TypeError</code> whose stack alone just says "cannot read map". Flip the switch
-          and watch the timeline reveal the real cause: a <code>401</code> a moment earlier.
-        </p>
-        <div class="format-toggle">
-          <span class="name active" data-on="false">Default Markdown</span>
-          <label class="switch">
-            <input type="checkbox" id="fmt-switch" aria-label="Toggle AI format" />
-            <span class="slider"></span>
-          </label>
-          <span class="name" data-on="true">AI format</span>
-        </div>
-        <div class="copy-stack">
-          <pre class="copy-sample" data-fmt="default"><code>PAGE: https://app.acme.io/dashboard
-
-BREADCRUMBS:
-09:42:01  NAV    https://app.acme.io/dashboard
-09:42:13  CLICK  button#refresh "Refresh reports"
-09:42:13  LOG    Fetching reports for team 42
-09:42:13  HTTP   GET https://api.acme.io/v2/reports → 401 (128 ms)
-
-MESSAGE: TypeError: Cannot read properties of undefined (reading 'map')
-
-STACK:
-TypeError: Cannot read properties of undefined (reading 'map')
-    at renderReports (https://app.acme.io/assets/dashboard.4f2a.js:812:24)
-    at loadReports (https://app.acme.io/assets/dashboard.4f2a.js:631:5)
-    at HTMLButtonElement.onclick (https://app.acme.io/dashboard:1:1)</code></pre>
-          <pre
-            class="copy-sample is-hidden"
-            data-fmt="ai"
-          ><code>MESSAGE: TypeError: Cannot read properties of undefined (reading 'map')
-
-STACK:
-```
-TypeError: Cannot read properties of undefined (reading 'map')
-    at renderReports (https://app.acme.io/assets/dashboard.4f2a.js:812:24)
-    at loadReports (https://app.acme.io/assets/dashboard.4f2a.js:631:5)
-    at HTMLButtonElement.onclick (https://app.acme.io/dashboard:1:1)
-```
-
-<span class="tl">TIMELINE (oldest first, ends at this failure):
-```
-09:42:01  NAV    https://app.acme.io/dashboard
-09:42:13  CLICK  button#refresh "Refresh reports"
-09:42:13  LOG    Fetching reports for team 42
-09:42:13  HTTP   GET https://api.acme.io/v2/reports <span class="bad">→ 401 (128 ms)</span>
-<span class="bad">09:42:13  FAIL   this entry (see above)</span>
-```</span>
-PAGE: https://app.acme.io/dashboard</code></pre>
-        </div>
-      </section>
-
-      <section>
-        <h2>Also in the box</h2>
-        <p class="lead">Once Racna is watching a site, the rest is there when you need it.</p>
-        <div class="features">
-          <a class="feature" href="#step-enable">
-            <h3>Capture</h3>
-            <p>
-              Console errors and warnings, uncaught exceptions, unhandled rejections, and failed
-              fetch / XHR requests.
-            </p>
-          </a>
-          <a class="feature" href="#step-watch">
-            <h3>Watch &amp; ignore rules</h3>
-            <p>
-              Surface the patterns you want as toast notifications, and pattern-match the rest away
-              so the panel only counts what matters.
-            </p>
-          </a>
-          <a class="feature" href="#step-export">
-            <h3>Export</h3>
-            <p>
-              Select a set of entries and export them together as Markdown, for a bug report or a
-              teammate.
-            </p>
-          </a>
-          <a class="feature" href="#step-settings">
-            <h3>Settings</h3>
-            <p>
-              Tune what it captures, how it looks, and which sites it runs on. If the defaults are
-              not right, the settings are.
-            </p>
-          </a>
-        </div>
-      </section>
-
-      <section>
-        <h2>How you use it</h2>
-
-        <div class="step" id="step-enable">
-          <div>
-            <h3><span class="step-num">1</span>Enable it where you work</h3>
-            <p>
-              Racna stays out of the way until you switch it on for a site from the toolbar popup.
-              Out of the box only <code>localhost</code> and <code>127.0.0.1</code> are enabled, so
-              your everyday browsing is untouched.
-            </p>
-          </div>
-          <figure class="shot">
-            <img src="shots/popup-toggle.png" alt="The popup with the per-site toggle" />
-          </figure>
-        </div>
-
-        <div class="step" id="step-errors">
-          <div>
-            <h3><span class="step-num">2</span>Errors land in the corner</h3>
-            <p>
-              When something breaks, a badge appears. Open the panel to see each entry with its
-              stack trace and the breadcrumbs that led up to it: recent navigation, clicks, logs,
-              and HTTP calls.
-            </p>
-          </div>
-          <figure class="shot">
-            <img src="shots/panel-expanded.png" alt="The overlay panel with an expanded entry" />
-          </figure>
-        </div>
-
-        <div class="step" id="step-copy">
-          <div>
-            <h3><span class="step-num">3</span>Copy it the way you need it</h3>
-            <p>
-              Every entry copies as clean Markdown, with per-field toggles for what to include. Flip
-              the "AI" switch and the same copy becomes a structured document for your AI tool of
-              choice: error first, fenced sections, a breadcrumb timeline, and credential headers
-              masked. Copy All exports the lot at once.
-            </p>
-            <p>
-              See the two formats side by side in
-              <a href="#ai-copy">the copy section above</a>.
-            </p>
-          </div>
-          <figure class="shot">
-            <img
-              src="shots/copy-ai-format.png"
-              alt="The copy controls with the AI format switch on"
-            />
-          </figure>
-        </div>
-
-        <div class="step" id="step-watch">
-          <div>
-            <h3><span class="step-num">4</span>Watch for the things you expect</h3>
-            <p>
-              Watch rules turn specific patterns into toast notifications: a URL you are debugging,
-              a message you are waiting for. Ignore rules do the opposite and keep known noise out
-              of the count.
-            </p>
-          </div>
-          <div>
-            <p class="copy-label">Set up the rule</p>
-            <figure class="shot">
-              <img src="shots/watch-toast-1.png" alt="Setting up a watch rule" />
-            </figure>
-            <p class="copy-label">It fires as a toast</p>
-            <figure class="shot">
-              <img src="shots/watch-toast-2.png" alt="The watch rule firing as a toast" />
-            </figure>
-          </div>
-        </div>
-
-        <div class="step" id="step-export">
-          <div>
-            <h3><span class="step-num">5</span>Export a session</h3>
-            <p>
-              Selection mode lets you pick a set of entries and export them together as Markdown,
-              handy for bug reports or a teammate's inbox.
-            </p>
-          </div>
-          <figure class="shot">
-            <img src="shots/export-selection.png" alt="Selection mode with the export action" />
-          </figure>
-        </div>
-
-        <div class="step" id="step-settings">
-          <div>
-            <h3><span class="step-num">6</span>Shape it to your workflow</h3>
-            <p>
-              Racna bends to fit how you work. Pick what it captures and which corner it sits in,
-              tune the noise and flood controls, keep ignore and watch rules, and choose the sites
-              it runs on. If the defaults are not quite right for you, the settings are.
-            </p>
-          </div>
-          <figure class="shot">
-            <img
-              src="shots/settings.png"
-              alt="The settings panel with display, rules, and per-site tabs"
-            />
-          </figure>
-        </div>
+        <ul class="points">
+          <li>
+            <b>Catches</b> console errors and warnings, uncaught exceptions, unhandled rejections,
+            and failed fetch / XHR requests.
+          </li>
+          <li>
+            <b>Not a DevTools replacement.</b> It covers the moment before you need deep inspection:
+            a tab left running, a colleague's machine, a page that only breaks with the console
+            closed.
+          </li>
+          <li><b>Stays in your browser.</b> No telemetry, no server, nothing leaves the tab.</li>
+        </ul>
       </section>
 
       <section>
@@ -816,30 +1023,40 @@ npm run build</code></pre>
 
     <div class="lightbox" id="lightbox" aria-hidden="true">
       <button class="lightbox-close" type="button" aria-label="Close">&times;</button>
-      <img alt="" />
+      <div class="lightbox-content" id="lightbox-content"></div>
     </div>
 
     <script>
-      // Click any walkthrough screenshot to open it full size in the overlay.
+      // Click a feature image or clip to view it full size in the overlay.
       (function () {
         const box = document.getElementById('lightbox');
-        const full = box.querySelector('img');
+        const content = document.getElementById('lightbox-content');
 
-        function open(src, alt) {
-          full.src = src;
-          full.alt = alt || '';
+        function open(el) {
+          content.innerHTML = '';
+          const clone = el.cloneNode(true);
+          if (clone.tagName === 'VIDEO') {
+            clone.controls = true;
+            clone.muted = true;
+            clone.loop = true;
+            clone.autoplay = true;
+            clone.removeAttribute('poster');
+          }
+          content.appendChild(clone);
           box.classList.add('open');
           box.setAttribute('aria-hidden', 'false');
         }
         function close() {
           box.classList.remove('open');
           box.setAttribute('aria-hidden', 'true');
-          full.removeAttribute('src');
+          content.innerHTML = '';
         }
 
-        document.querySelectorAll('.shot img').forEach((img) => {
-          img.addEventListener('click', () => open(img.src, img.alt));
+        document.querySelectorAll('.feat-media img, .feat-media video').forEach((el) => {
+          el.addEventListener('click', () => open(el));
         });
+        // Clicks inside the media should not bubble up and close the overlay.
+        content.addEventListener('click', (e) => e.stopPropagation());
         // Click anywhere on the backdrop (or the close button) dismisses it.
         box.addEventListener('click', close);
         document.addEventListener('keydown', (e) => {
@@ -847,15 +1064,27 @@ npm run build</code></pre>
         });
       })();
 
-      // Default / AI format switch: show one copy sample at a time.
+      // Respect reduced-motion: don't autoplay the feature clips; leave the
+      // poster frame showing so the section is still legible and calm.
       (function () {
-        const sw = document.getElementById('fmt-switch');
-        if (!sw) return;
-        const samples = document.querySelectorAll('.copy-sample[data-fmt]');
-        const labels = document.querySelectorAll('.format-toggle .name');
+        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        document.querySelectorAll('video[autoplay]').forEach((v) => {
+          v.removeAttribute('autoplay');
+          v.pause();
+        });
+      })();
 
+      // AI-format flag on the trail card: flip between the plain and AI samples.
+      (function () {
+        const sw = document.querySelector('.fmt-switch');
+        if (!sw) return;
+        const card = sw.closest('.feat');
+        const samples = card.querySelectorAll('.feat-sample[data-fmt]');
+        const labels = card.querySelectorAll('.format-toggle .name');
         function sync() {
-          const on = sw.checked;
+          const on = sw.checked; // on = AI format
           samples.forEach((s) => {
             s.classList.toggle('is-hidden', (s.dataset.fmt === 'ai') !== on);
           });
