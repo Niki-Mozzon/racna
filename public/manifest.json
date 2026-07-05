@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Racna - Error Notifier & Failed Request Catcher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Error notifier for your browser: catch console errors and failed requests, then hand them to your AI in one click. No DevTools.",
   "homepage_url": "https://niki-mozzon.github.io/racna/",
   "permissions": ["storage"],
