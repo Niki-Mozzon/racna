@@ -699,23 +699,6 @@
         margin-bottom: 0;
       }
 
-      /* Install */
-      .stores {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin: 14px 0 22px;
-      }
-      pre {
-        background: var(--code-bg);
-        border: 1px solid var(--border);
-        border-radius: 8px;
-        padding: 14px 16px;
-        overflow-x: auto;
-        font-size: 13px;
-        line-height: 1.6;
-      }
-
       footer {
         border-top: 1px solid var(--border);
         padding: 28px 0 48px;
@@ -755,7 +738,20 @@
           unhandled rejections on the sites you enable. Nothing leaves your browser.
         </p>
         <div class="hero-links">
-          <a class="btn primary" href="#install">Install</a>
+          <a
+            class="btn primary"
+            href="https://chromewebstore.google.com/detail/racna/ndnmoojoigohopagkggbjmdinlambgfg"
+            target="_blank"
+            rel="noopener"
+            >Chrome Web Store</a
+          >
+          <a
+            class="btn"
+            href="https://microsoftedge.microsoft.com/addons/detail/racna/hiikmgecbiphdhhhallifaomjmbfajfh"
+            target="_blank"
+            rel="noopener"
+            >Edge Add-ons</a
+          >
           <a class="btn" href="https://github.com/Niki-Mozzon/racna">View on GitHub</a>
           <a class="btn" href="./privacy.html">Privacy</a>
         </div>
@@ -1004,36 +1000,6 @@
             <a href="https://github.com/Niki-Mozzon/racna">source code</a> is there to check.
           </p>
         </div>
-      </section>
-
-      <section id="install">
-        <h2>Install</h2>
-        <div class="stores">
-          <a
-            class="btn primary"
-            href="https://chromewebstore.google.com/detail/racna/ndnmoojoigohopagkggbjmdinlambgfg"
-            target="_blank"
-            rel="noopener"
-            >Chrome Web Store</a
-          >
-          <!-- TODO: set the Edge listing URL once approved -->
-          <span class="btn" style="opacity: 0.55; cursor: default">Edge Add-ons (soon)</span>
-        </div>
-        <p>Prefer building it yourself? It takes a minute:</p>
-        <pre><code>git clone https://github.com/Niki-Mozzon/racna.git
-cd racna
-npm install
-npm run build</code></pre>
-        <p>
-          Then open <code>chrome://extensions</code> (or <code>edge://extensions</code>), enable
-          Developer mode, choose "Load unpacked", and point it at the <code>dist/</code> folder.
-        </p>
-        <p class="lead">
-          Installed? Take it for a spin on the
-          <a href="./harness/">interactive playground</a>: a page full of buttons that throw errors,
-          fire failing requests, and flood the console on demand. With Racna enabled there, it is
-          the quickest way to see every capture path in action.
-        </p>
       </section>
 
       <footer>
